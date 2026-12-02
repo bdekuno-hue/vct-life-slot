@@ -403,9 +403,30 @@
 
         <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-1">
           <span>6能力 × 12Split = 72回の運命</span>
-          <button id="btn-info-inline" type="button" class="underline hover:text-[var(--foreground)]">確率と出典を確認</button>
+          <button id="btn-info-inline" type="button" class="underline hover:text-[var(--foreground)]">確率・出典・免責を確認</button>
         </div>
       </div>
+
+      <!-- Original Credit & Unofficial Disclaimer Footer -->
+      <footer class="bg-[var(--card)]/70 border border-[var(--border)] rounded-sm p-3.5 text-[11px] leading-relaxed text-[var(--muted-foreground)] space-y-2">
+        <div class="space-y-0.5">
+          <div class="font-bold text-[var(--foreground)]">クレジット / Inspired by</div>
+          <p>
+            本作は <a href="https://x.com/my_career_yakyu" target="_blank" rel="noopener noreferrer" class="underline text-[#14e2a8] hover:opacity-80 font-semibold">@my_career_yakyu</a> さんの
+            <a href="https://yakyu-slot.pages.dev/" target="_blank" rel="noopener noreferrer" class="underline text-[#14e2a8] hover:opacity-80 font-semibold">『野球人生スロット』</a>
+            にインスパイアされて制作したリスペクト作品です。
+          </p>
+        </div>
+        <div class="pt-2 border-t border-[var(--border)]/70 space-y-0.5">
+          <div class="font-bold text-[var(--foreground)]">免責事項（非公式ファンメイド作品）</div>
+          <p>
+            本作は Riot Games, Inc. および VCT / 各プロチーム・選手とは一切関係のない非公式のファンメイド作品です。Riot Games の「Legal Jibber Jabber」方針に基づき制作されており、Riot Games による公認・支援・承認を受けたものではありません。
+          </p>
+          <p>
+            登場する実在チーム・選手のパラメータ（OVR・レアリティ等）、移籍・試合結果・キャリア展開はすべてゲーム上のフィクションです。
+          </p>
+        </div>
+      </footer>
     </section>
 
     <!-- ==================== SCREEN 2: MAIN SLOT ==================== -->
@@ -949,21 +970,6 @@
 
   </main>
 
-  <!-- Global Footer (Credits & Disclaimer) -->
-  <footer class="max-w-xl mx-auto px-3 sm:px-4 pb-8">
-    <div class="border-t border-[var(--border)] pt-4 space-y-1.5 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-      <p>
-        Inspired by
-        <a href="https://x.com/my_career_yakyu/status/2126640498794471750" target="_blank" rel="noopener noreferrer" class="text-[var(--foreground)] underline decoration-[var(--border)] hover:text-[#ff4655] transition">
-          『野球人生スロット』(@my_career_yakyu)
-        </a>
-      </p>
-      <p>
-        ※本作は個人の非公式ファンメイド作品であり、Riot Games・VALORANT・VCTおよび実在するチーム・選手とは一切関係ありません。登場する能力値やキャリア展開はすべてフィクションです。
-      </p>
-    </div>
-  </footer>
-
   <!-- ==================== DRAMATIC FULL-SCREEN OVERLAYS ==================== -->
   <!-- Freeze Overlay -->
   <div id="overlay-freeze" class="hidden fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-6 text-center select-none">
@@ -1091,6 +1097,38 @@
     </div>
   </div>
 
+  <!-- ==================== RANDOM CAREER EVENT OVERLAY ==================== -->
+  <div id="overlay-event" class="hidden fixed inset-0 z-[54] bg-black/82 backdrop-blur-md flex items-center justify-center p-3.5">
+    <div id="event-modal-card" class="w-full max-w-md bg-[#0f1621] border-2 border-[#f5b841] val-cut p-5 space-y-4 text-white shadow-2xl anim-pop">
+      <div class="flex items-center justify-between gap-2">
+        <span id="event-kicker" class="text-[11px] font-black tracking-[0.2em] text-[#f5b841] uppercase">⚡ SPECIAL EVENT</span>
+        <span id="event-tag-pill" class="px-2 py-0.5 rounded-xs text-[10px] font-black bg-[#ff4655] text-white">突発イベント</span>
+      </div>
+
+      <!-- Optional Pro Player / Team Spotlight Box -->
+      <div id="event-spotlight" class="hidden p-3 rounded-sm bg-white/6 border border-white/15 flex items-center justify-between gap-2.5"></div>
+
+      <div class="space-y-1.5">
+        <h3 id="event-title" class="text-lg sm:text-xl font-black tracking-tight leading-snug">イベントタイトル</h3>
+        <p id="event-desc" class="text-xs sm:text-sm text-white/80 leading-relaxed"></p>
+      </div>
+
+      <!-- Choices -->
+      <div id="event-choices" class="space-y-2.5"></div>
+
+      <!-- Outcome Box -->
+      <div id="event-result-box" class="hidden p-3.5 rounded-sm border-2 space-y-2 anim-pop">
+        <div id="event-result-title" class="text-base font-black"></div>
+        <div id="event-result-desc" class="text-xs text-white/85 leading-relaxed"></div>
+        <div id="event-result-badges" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+      </div>
+
+      <button id="btn-event-close" type="button" class="hidden w-full py-3 val-cut bg-[#14e2a8] text-black font-black text-sm hover:brightness-110 transition">
+        スロットへ戻る →
+      </button>
+    </div>
+  </div>
+
   <!-- Full-screen Confetti / Spark Canvas -->
   <canvas id="fx-canvas" class="pointer-events-none fixed inset-0 z-[60] w-full h-full"></canvas>
 
@@ -1098,7 +1136,7 @@
   <div id="modal-info" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="w-full max-w-lg max-h-[85vh] overflow-y-auto bg-[var(--card)] border border-[var(--border)] rounded-sm p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
-        <h3 class="font-black text-base text-[var(--foreground)]">確率と出典</h3>
+        <h3 class="font-black text-base text-[var(--foreground)]">確率・出典・免責</h3>
         <button id="close-info" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs font-bold text-[var(--foreground)]">閉じる</button>
       </div>
 
@@ -1127,7 +1165,7 @@
               <tr><td class="py-1"><span class="px-1.5 py-0.5 rounded tier-rainbow font-bold">虹</span></td><td>+15〜20</td><td class="text-right">0.3%</td></tr>
             </tbody>
           </table>
-          <p class="mt-1.5 text-[var(--muted-foreground)]">※素質設定（設定1:25% / 2:30% / 3:25% / 4:13% / 5:5% / 6:2%）、覚醒RUSH（継続率60%）、所属チーム環境、得意・苦手により変動します。</p>
+          <p class="mt-1.5 text-[var(--muted-foreground)]">※素質設定（設定1:25% / 2:30% / 3:25% / 4:13% / 5:5% / 6:2%）、覚醒RUSH（継続率60%）、所属チーム環境、デバイス・ブートキャンプ等の突発イベント、得意・苦手により変動します。</p>
         </div>
 
         <div>
@@ -1154,13 +1192,25 @@
           <p>・3択トライアウトでは実力（総合力）に応じて強豪ほど低確率・合格時の成長補正が高く設定されています。Tier 1に1回昇格すると「Tier 1 モード（実在選手ドラフト＆Champions 2027制覇編）」が解放されます。</p>
         </div>
 
-        <div class="p-3 rounded bg-[var(--background)] border border-[var(--border)] space-y-1 text-[var(--muted-foreground)]">
-          <div class="font-bold text-[var(--foreground)]">クレジット・免責事項</div>
+        <div class="p-3 rounded bg-[var(--background)] border border-[#14e2a8]/40 space-y-1.5 text-[var(--muted-foreground)]">
+          <div class="font-bold text-[var(--foreground)]">本家クレジット / リスペクト表記</div>
           <p>
-            ・本作は <a href="https://x.com/my_career_yakyu/status/2126640498794471750" target="_blank" rel="noopener noreferrer" class="text-[var(--foreground)] underline hover:text-[#ff4655] transition">@my_career_yakyu さんの『野球人生スロット』</a> にインスパイアされて制作したVALORANT版ファンメイド作品です。
+            本作は <a href="https://x.com/my_career_yakyu" target="_blank" rel="noopener noreferrer" class="underline text-[#14e2a8] font-semibold">@my_career_yakyu</a> さんの
+            <a href="https://yakyu-slot.pages.dev/" target="_blank" rel="noopener noreferrer" class="underline text-[#14e2a8] font-semibold">『野球人生スロット』</a>
+            に強くインスパイアされて制作したリスペクト作品です。素晴らしい体験を生み出してくださった本家制作者様に心より感謝申し上げます。
+          </p>
+        </div>
+
+        <div class="p-3 rounded bg-[var(--background)] border border-[#ff4655]/40 space-y-1.5 text-[var(--muted-foreground)]">
+          <div class="font-bold text-[var(--foreground)]">免責事項（非公式ファンメイド作品）</div>
+          <p>
+            ・本作は Riot Games, Inc. および VCT / 各プロeスポーツチーム・選手とは一切関係のない非公式のファンメイド作品です。
           </p>
           <p>
-            ・本作は非営利・非公式のファンコンテンツであり、Riot Games, Inc.・VALORANT・VCTおよび実在のeスポーツチーム・プロ選手とは一切関係ありません。ゲーム内の能力値・戦績・キャリア展開はすべてフィクションです。
+            ・Riot Games の「Legal Jibber Jabber」方針に基づき制作されており、Riot Games は本作の制作や管理に関与しておらず、公式に承認・支援するものではありません。VALORANT および関連する名称・用語は Riot Games, Inc. の商標または登録商標です。
+          </p>
+          <p>
+            ・本作に登場する実在チーム・選手のパラメータ（OVR・レアリティ等）、スカウト・移籍・試合結果・キャリア展開はすべてゲーム演出上のフィクションであり、実際の人物・団体・評価とは異なります。
           </p>
         </div>
       </div>
@@ -1490,53 +1540,71 @@
     // Calculate realistic tryout pass probability based on current total power & team strength
     // Stronger team (higher reqPower) = lower pass probability!
     function calcTryoutProb(total, team, stage) {
+      const favBonus = (typeof game !== 'undefined' && game && game.favoredTeams && game.favoredTeams[team.tag])
+        ? game.favoredTeams[team.tag].bonus
+        : 0;
       if (stage === 'academy') {
         const z = (total - team.reqPower) / 22;
-        const p = 1 / (1 + Math.exp(-z));
-        return Math.max(0.03, Math.min(0.95, p));
+        const p = 1 / (1 + Math.exp(-z)) + favBonus;
+        return Math.max(0.03, Math.min(0.97, p));
       }
       if (stage === 't2') {
         const z = (total - team.reqPower) / 28;
-        const p = 1 / (1 + Math.exp(-z));
-        return Math.max(0.02, Math.min(0.94, p));
+        const p = 1 / (1 + Math.exp(-z)) + favBonus;
+        return Math.max(0.02, Math.min(0.97, p));
       }
       // VCT 2027 Pacific Tier 1 (average ~230 => ~0.1%-0.6%, monster 450+ => 25%-85%!)
       const z = (total - team.reqPower) / 34;
-      const p = 1 / (1 + Math.exp(-z));
-      return Math.max(0.001, Math.min(0.92, p));
+      const p = 1 / (1 + Math.exp(-z)) + favBonus;
+      return Math.max(0.001, Math.min(0.97, p));
     }
 
     // Pick 3 random real teams spanning different strength tiers (strong / mid / accessible)
+    // If player earned a scout/stand-in/overseas favor from a team in this pool, guarantee it appears!
     function pick3TryoutTeams(stage) {
+      let picks;
+      let poolAll;
       if (stage === 'academy') {
+        poolAll = REAL_ACADEMY_TEAMS;
         const sPool = REAL_ACADEMY_TEAMS.filter(t => t.rankTier === 'S');
         const aPool = REAL_ACADEMY_TEAMS.filter(t => t.rankTier === 'A');
         const bPool = REAL_ACADEMY_TEAMS.filter(t => t.rankTier === 'B');
-        return [
+        picks = [
           sPool[Math.floor(Math.random() * sPool.length)],
           aPool[Math.floor(Math.random() * aPool.length)],
           bPool[Math.floor(Math.random() * bPool.length)]
         ];
-      }
-      if (stage === 't2') {
+      } else if (stage === 't2') {
+        poolAll = REAL_VCJ_TEAMS;
         const sPool = REAL_VCJ_TEAMS.filter(t => t.rankTier === 'S');
         const aPool = REAL_VCJ_TEAMS.filter(t => t.rankTier === 'A');
         const bPool = REAL_VCJ_TEAMS.filter(t => t.rankTier === 'B');
-        return [
+        picks = [
           sPool[Math.floor(Math.random() * sPool.length)],
           aPool[Math.floor(Math.random() * aPool.length)],
           bPool[Math.floor(Math.random() * bPool.length)]
         ];
+      } else {
+        // VCT 2027 Pacific Tier 1 (8 teams): 1 S+ giant (PRX/T1/Gen.G), 1 Japan Partner (CR/ZETA), 1 SEA Partner (RRQ/FS/GAM)
+        poolAll = REAL_VCT_PACIFIC_TEAMS;
+        const sPlus = REAL_VCT_PACIFIC_TEAMS.filter(t => t.rankTier === 'S+');
+        const jpPart = REAL_VCT_PACIFIC_TEAMS.filter(t => t.region.includes('日本'));
+        const seaPart = REAL_VCT_PACIFIC_TEAMS.filter(t => t.rankTier === 'A+' || t.rankTier === 'A');
+        picks = [
+          sPlus[Math.floor(Math.random() * sPlus.length)],
+          jpPart[Math.floor(Math.random() * jpPart.length)],
+          seaPart[Math.floor(Math.random() * seaPart.length)]
+        ];
       }
-      // VCT 2027 Pacific Tier 1 (8 teams): 1 S+ giant (PRX/T1/Gen.G), 1 Japan Partner (CR/ZETA), 1 SEA Partner (RRQ/FS/GAM)
-      const sPlus = REAL_VCT_PACIFIC_TEAMS.filter(t => t.rankTier === 'S+');
-      const jpPart = REAL_VCT_PACIFIC_TEAMS.filter(t => t.region.includes('日本'));
-      const seaPart = REAL_VCT_PACIFIC_TEAMS.filter(t => t.rankTier === 'A+' || t.rankTier === 'A');
-      return [
-        sPlus[Math.floor(Math.random() * sPlus.length)],
-        jpPart[Math.floor(Math.random() * jpPart.length)],
-        seaPart[Math.floor(Math.random() * seaPart.length)]
-      ].sort((a, b) => b.reqPower - a.reqPower);
+
+      if (typeof game !== 'undefined' && game && game.favoredTeams) {
+        const favTags = Object.keys(game.favoredTeams);
+        const matchedFav = poolAll.find(t => favTags.includes(t.tag));
+        if (matchedFav && !picks.some(p => p.tag === matchedFav.tag)) {
+          picks[0] = matchedFav;
+        }
+      }
+      return picks.sort((a, b) => b.reqPower - a.reqPower);
     }
 
     // ============================================================
@@ -1866,6 +1934,13 @@
         teamBonusPhase3: 0,
         teamLabelPhase3: '',
         eliteT2: false,
+        scoutTeamPhase1: '',
+        scoutBonusPhase1: 0,
+        scoutLabelPhase1: '',
+        scoutTeamObj: null,
+        deviceBonus: 0,
+        favoredTeams: {},   // { [teamTag]: { bonus: 0.25, reason: 'ランク中スカウト優遇' } }
+        eventsTriggered: [],
         rosterTag: '駆け出し',
         hsResult: '',
         premierResult: '',
@@ -1962,7 +2037,9 @@
       if (g.career && g.career.isVCT) return g.career.champsWins > 0 ? 1000 : 900;
       if (g.rosterTag === 'VCJエース') return 900;
       if (g.turn >= 9) {
-        const t2 = REAL_VCJ_TEAMS.find(x => x.name === g.teamPhase3);
+        const vctMatch = REAL_VCT_PACIFIC_TEAMS.find(x => (g.teamPhase3 || '').includes(x.name));
+        if (vctMatch) return 900;
+        const t2 = REAL_VCJ_TEAMS.find(x => x.name === g.teamPhase3 || (g.teamPhase3 || '').includes(x.name));
         if (t2) {
           if (t2.rankTier === 'S') return 800;
           if (t2.rankTier === 'A') return 500;
@@ -1970,10 +2047,15 @@
         }
       }
       if (g.turn >= 6) {
+        const vctAc = REAL_VCT_PACIFIC_TEAMS.find(x => (g.teamPhase2 || '').includes(x.name));
+        if (vctAc) return 600;
         const ac = REAL_ACADEMY_TEAMS.find(x => x.name === g.teamPhase2);
         if (ac && ac.rankTier === 'S') return 500;
         if (ac && ac.rankTier === 'A') return 400;
+        const t2Ac = REAL_VCJ_TEAMS.find(x => (g.teamPhase2 || '').includes(x.name));
+        if (t2Ac) return t2Ac.rankTier === 'S' ? 500 : 400;
       }
+      if (g.scoutTeamPhase1) return 400;
       return 0;
     }
 
@@ -2113,8 +2195,12 @@
       document.getElementById('slot-turn-badge').textContent = `${Math.min(12, game.turn + 1)} / 12`;
       let teamText = t.stage;
       let envLabel = '';
+      if (t.phase === 1 && game.scoutTeamPhase1) { teamText = game.scoutTeamPhase1; envLabel = game.scoutLabelPhase1; }
       if (t.phase === 2) { teamText = game.teamPhase2; envLabel = game.teamLabelPhase2; }
       if (t.phase === 3) { teamText = game.teamPhase3; envLabel = game.teamLabelPhase3; }
+      if (game.deviceBonus > 0) {
+        envLabel = envLabel ? `${envLabel} +🖱` : '🖱プロ仕様デバイス';
+      }
       document.getElementById('slot-team').textContent = teamText;
       document.getElementById('slot-roster-tag').textContent = game.rosterTag;
 
@@ -2420,10 +2506,12 @@
       const t = game.turn;
       const override = null;
 
-      // Team environment bonus (Stronger real team = MUCH better stat growth!)
+      // Team environment & pro device bonus (Stronger real team = MUCH better stat growth!)
       let teamMod = 0;
+      if (t < 6) teamMod = game.scoutBonusPhase1 || 0;
       if (t >= 6 && t < 9) teamMod = game.teamBonusPhase2 || 0;
       if (t >= 9) teamMod = game.teamBonusPhase3 || 0;
+      teamMod += (game.deviceBonus || 0);
 
       // Determine RUSH status (entry / continuation / end)
       let enteredRushNow = false;
@@ -2695,9 +2783,665 @@
         return;
       }
 
+      // Trigger random career event on non-tournament turns (max 4 per life, ~2-4 events/run)
+      await maybeTriggerRandomEvent();
+
       document.getElementById('btn-spin-label').textContent = '回す';
       document.getElementById('btn-spin-sub').textContent = `次：${TIMELINE[game.turn].age}歳 ${TIMELINE[game.turn].split}`;
       spinning = false;
+    }
+
+    // ============================================================
+    // 6B. RANDOM CAREER EVENT ENGINE (SCOUT / STAND-IN / OVERSEAS / BOOTCAMP / DEVICE)
+    // ============================================================
+    let eventCloseResolver = null;
+
+    document.getElementById('btn-event-close').addEventListener('click', () => {
+      sfx.click();
+      document.getElementById('overlay-event').classList.add('hidden');
+      if (eventCloseResolver) {
+        const r = eventCloseResolver;
+        eventCloseResolver = null;
+        r();
+      }
+    });
+
+    function isPlayerOnTeam() {
+      return Boolean(game && (game.turn >= 6 || game.scoutTeamPhase1));
+    }
+
+    function getCurrentTeamName() {
+      const idx = Math.min(11, game.turn);
+      const t = TIMELINE[idx];
+      if (t.phase === 3) return game.teamPhase3;
+      if (t.phase === 2) return game.teamPhase2;
+      if (game.scoutTeamPhase1) return game.scoutTeamPhase1;
+      return t.stage;
+    }
+
+    function applyEventStatChanges(deltas) {
+      const badges = [];
+      let totalDelta = 0;
+      for (let i = 0; i < 6; i++) {
+        const d = deltas[i] || 0;
+        if (d === 0) continue;
+        const prev = game.stats[i];
+        game.stats[i] = Math.max(0, Math.min(99, prev + d));
+        const actual = game.stats[i] - prev;
+        totalDelta += actual;
+        if (actual !== 0) {
+          updateStatCardDOM(i, game.stats[i], actual, null);
+          badges.push({
+            text: `${game.statNames[i]} ${actual > 0 ? '+' : ''}${actual}`,
+            pos: actual > 0
+          });
+        }
+      }
+      // Refresh header total, rank & VALORANT tier immediately
+      const total = getTotal(game.stats);
+      const rankTurnIdx = Math.max(0, Math.min(11, game.turn - 1));
+      const { rank, topPct } = estimateRankAndPct(rankTurnIdx, total);
+      game.lastRank = rank;
+      document.getElementById('slot-total').textContent = total;
+      const deltaEl = document.getElementById('slot-total-delta');
+      if (totalDelta !== 0) {
+        deltaEl.textContent = `${totalDelta > 0 ? '+' : ''}${totalDelta} (EVENT)`;
+        deltaEl.style.opacity = '1';
+      }
+      document.getElementById('slot-rank-num').textContent = `${rank.toLocaleString()}位`;
+      document.getElementById('slot-rank-pct').textContent = `上位${topPct < 1 ? topPct.toFixed(2) : topPct.toFixed(1)}%`;
+      renderSlotHeader();
+      return badges;
+    }
+
+    function registerFavoredTeam(teamTag, bonus, reason) {
+      if (!game.favoredTeams) game.favoredTeams = {};
+      const cur = game.favoredTeams[teamTag];
+      if (!cur || bonus >= cur.bonus) {
+        game.favoredTeams[teamTag] = { bonus, reason };
+      }
+    }
+
+    async function joinTeamFromEvent(team, { kicker, isVctTeam, favorReason, favorBonus, growthOverride }) {
+      const displayName = isVctTeam && game.turn < 9 ? `${team.name} Youth` : team.name;
+      const gBonus = growthOverride != null ? growthOverride : Math.max(0.16, team.growthBonus || 0.22);
+      const gLabel = `★スカウト環境 +${Math.round(gBonus * 100)}%`;
+
+      if (game.turn < 6) {
+        game.scoutTeamPhase1 = displayName;
+        game.scoutBonusPhase1 = Math.min(0.24, gBonus);
+        game.scoutLabelPhase1 = gLabel;
+        // Also upgrade Phase 2 default so momentum carries over unless replaced by Academy tryout
+        game.teamPhase2 = displayName;
+        game.teamBonusPhase2 = Math.max(game.teamBonusPhase2, gBonus);
+        game.teamLabelPhase2 = gLabel;
+        game.eliteAcad = true;
+        game.rosterTag = isVctTeam ? 'VCTユース特待生' : 'プロ下部スカウト';
+      } else if (game.turn < 9) {
+        game.teamPhase2 = displayName;
+        game.teamBonusPhase2 = Math.max(game.teamBonusPhase2, gBonus);
+        game.teamLabelPhase2 = gLabel;
+        game.eliteAcad = true;
+        game.rosterTag = isVctTeam ? 'VCT練習生' : 'Tier 2練習生';
+      } else {
+        game.teamPhase3 = isVctTeam ? `${team.name} (特別練習生)` : team.name;
+        game.teamBonusPhase3 = Math.max(game.teamBonusPhase3, gBonus);
+        game.teamLabelPhase3 = gLabel;
+        game.eliteT2 = true;
+        game.rosterTag = isVctTeam ? 'VCT特待枠' : 'Tier 2電撃加入';
+      }
+
+      game.scoutTeamObj = team;
+      registerFavoredTeam(team.tag, favorBonus, favorReason);
+      renderSlotHeader();
+
+      // Hide event modal temporarily while official team signing poster plays!
+      const evOv = document.getElementById('overlay-event');
+      evOv.classList.add('hidden');
+      await showTeamSigningOverlay(team, {
+        roulette: false,
+        kicker,
+        buttonLabel: '契約を交わして戻る!!'
+      });
+      evOv.classList.remove('hidden');
+    }
+
+    function openCareerEventModal(evt) {
+      return new Promise((resolve) => {
+        eventCloseResolver = resolve;
+        const ov = document.getElementById('overlay-event');
+        const card = document.getElementById('event-modal-card');
+        const kickerEl = document.getElementById('event-kicker');
+        const pillEl = document.getElementById('event-tag-pill');
+        const spotEl = document.getElementById('event-spotlight');
+        const titleEl = document.getElementById('event-title');
+        const descEl = document.getElementById('event-desc');
+        const choicesEl = document.getElementById('event-choices');
+        const resBox = document.getElementById('event-result-box');
+        const resTitle = document.getElementById('event-result-title');
+        const resDesc = document.getElementById('event-result-desc');
+        const resBadges = document.getElementById('event-result-badges');
+        const closeBtn = document.getElementById('btn-event-close');
+
+        card.style.borderColor = evt.accent || '#f5b841';
+        kickerEl.textContent = evt.kicker;
+        kickerEl.style.color = evt.accent || '#f5b841';
+        pillEl.textContent = evt.pill;
+        pillEl.className = `px-2 py-0.5 rounded-xs text-[10px] font-black ${evt.pillCls || 'bg-[#ff4655] text-white'}`;
+        titleEl.textContent = evt.title;
+        descEl.innerHTML = evt.descHtml;
+
+        if (evt.spotlightHtml) {
+          spotEl.innerHTML = evt.spotlightHtml;
+          spotEl.classList.remove('hidden');
+        } else {
+          spotEl.innerHTML = '';
+          spotEl.classList.add('hidden');
+        }
+
+        resBox.classList.add('hidden');
+        closeBtn.classList.add('hidden');
+        choicesEl.innerHTML = '';
+        choicesEl.classList.remove('hidden');
+
+        let decided = false;
+        evt.choices.forEach((ch) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3.5 rounded-sm border-2 transition-all space-y-1 hover:brightness-115 ${ch.cls}`;
+          btn.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-sm text-white">${ch.label}</span>
+              ${ch.badge ? `<span class="px-1.5 py-0.5 rounded-xs text-[10px] font-black shrink-0 ${ch.badgeCls || 'bg-white/15 text-white'}">${ch.badge}</span>` : ''}
+            </div>
+            <div class="text-[11px] text-white/75 leading-snug">${ch.sub}</div>
+          `;
+          btn.addEventListener('click', async () => {
+            if (decided) return;
+            decided = true;
+            sfx.click();
+            choicesEl.classList.add('hidden');
+
+            const outcome = await ch.onSelect();
+            resBox.style.borderColor = outcome.borderColor || '#14e2a8';
+            resBox.style.background = outcome.bg || 'rgba(20,226,168,0.12)';
+            resTitle.textContent = outcome.title;
+            resTitle.style.color = outcome.titleColor || '#14e2a8';
+            resDesc.textContent = outcome.desc;
+
+            resBadges.innerHTML = '';
+            (outcome.badges || []).forEach(b => {
+              const span = document.createElement('span');
+              span.className = b.customCls || (b.pos
+                ? 'px-2 py-0.5 rounded-xs text-[11px] font-mono-num font-black bg-[#14e2a8]/20 text-[#14e2a8] border border-[#14e2a8]/40'
+                : 'px-2 py-0.5 rounded-xs text-[11px] font-mono-num font-black bg-[#ff4655]/20 text-[#ff4655] border border-[#ff4655]/40');
+              span.textContent = b.text;
+              resBadges.appendChild(span);
+            });
+
+            if (outcome.comment) {
+              document.getElementById('slot-comment').textContent = outcome.comment;
+            }
+            resBox.classList.remove('hidden');
+            closeBtn.classList.remove('hidden');
+          });
+          choicesEl.appendChild(btn);
+        });
+
+        sfx.playTier(evt.sfxTier || 'gold');
+        ov.classList.remove('hidden');
+      });
+    }
+
+    function pickScoutableProAndTeam(total) {
+      // Match real pros whose teamTag exists in VCT 2027 Pacific or Japan Tier 2
+      const vctTags = new Set(REAL_VCT_PACIFIC_TEAMS.map(t => t.tag));
+      const t2Tags = new Set(REAL_VCJ_TEAMS.map(t => t.tag));
+      const eligible = REAL_PRO_PLAYERS.filter(p => vctTags.has(p.teamTag) || t2Tags.has(p.teamTag));
+      // Higher total / later turn increases chance of a VCT Pacific partner star scouting you!
+      const preferVct = total >= 170 || game.turn >= 8 || Math.random() < 0.45;
+      const pool = preferVct
+        ? eligible.filter(p => vctTags.has(p.teamTag))
+        : eligible.filter(p => t2Tags.has(p.teamTag));
+      const finalPool = pool.length ? pool : eligible;
+      const pro = finalPool[Math.floor(Math.random() * finalPool.length)];
+      const team = REAL_VCT_PACIFIC_TEAMS.find(t => t.tag === pro.teamTag)
+        || REAL_VCJ_TEAMS.find(t => t.tag === pro.teamTag)
+        || findTeamByTag(pro.teamTag);
+      const isVctTeam = vctTags.has(team.tag);
+      return { pro, team, isVctTeam };
+    }
+
+    function buildRankScoutEvent(total) {
+      const { pro, team, isVctTeam } = pickScoutableProAndTeam(total);
+      const rm = getRarityMeta(pro.rarity);
+      return {
+        id: 'rank_scout',
+        kicker: '⚡ RANKED MATCH // DIRECT SCOUT DM',
+        pill: isVctTeam ? 'VCT直接スカウト!!' : 'プロスカウト!!',
+        pillCls: isVctTeam ? 'tier-rainbow text-white' : 'tier-gold text-black',
+        accent: team.color,
+        sfxTier: isVctTeam ? 'rainbow' : 'gold',
+        spotlightHtml: `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-1 rounded-xs font-mono-num font-black text-xs shrink-0 ${rm.cls}">${rm.label}</span>
+            <div class="min-w-0">
+              <div class="font-black text-sm text-white truncate">${pro.flag} ${pro.ign}</div>
+              <div class="text-[11px] text-white/70 truncate">${team.name} ・ ${pro.role}</div>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-xs font-mono-num font-black text-xs shrink-0" style="background:${team.color};color:${team.fg}">${team.tag}</span>
+        `,
+        title: `ランク中に ${pro.ign} から直接スカウトされた!!`,
+        descHtml: `深夜のコンペで <strong class="text-[#f5b841]">${pro.ign}（${team.name}）</strong> と偶然味方に！30キル超えの大暴れで試合をキャリーした直後、本人からDMが届いた——<br/><span class="text-[#14e2a8] font-bold">「お前マジで上手いな。うち（${team.name}）に来ないか？」</span>`,
+        choices: [
+          {
+            label: `🔥 ${team.name} に加入する!!`,
+            badge: '即移籍 & トライアウト優遇',
+            badgeCls: 'bg-[#14e2a8] text-black',
+            cls: 'border-[#14e2a8] bg-[#14e2a8]/12',
+            sub: `${team.name}${isVctTeam && game.turn < 9 ? ' Youth' : ''} へ電撃加入！全能力+2＆成長補正UP、さらに将来のトライアウトで${team.tag}が確定出現＆合格率+25%!!`,
+            onSelect: async () => {
+              await joinTeamFromEvent(team, {
+                kicker: `RANKED DIRECT SCOUT BY ${pro.ign.toUpperCase()}`,
+                isVctTeam,
+                favorReason: `${pro.ign}スカウト優遇`,
+                favorBonus: 0.25,
+                growthOverride: isVctTeam ? 0.28 : Math.max(0.18, team.growthBonus)
+              });
+              const badges = applyEventStatChanges([2, 2, 2, 2, 2, 2]);
+              badges.push({
+                text: `★ ${team.tag}トライアウト優遇 +25%`,
+                customCls: 'px-2 py-0.5 rounded-xs text-[11px] font-black bg-[#f5b841]/25 text-[#f5b841] border border-[#f5b841]/50'
+              });
+              return {
+                title: `★ ${team.name} 電撃加入決定!!`,
+                desc: `${pro.ign} の推薦で ${team.name} 陣営に合流！トッププロ基準のスクリム環境を手に入れ、一気にスターダムへ駆け上がる！`,
+                borderColor: team.color,
+                titleColor: '#f5b841',
+                bg: 'rgba(245,184,65,0.12)',
+                badges,
+                comment: `${pro.ign} の直接スカウトで ${team.name} に合流！周囲の目が一変した！`
+              };
+            }
+          },
+          {
+            label: '今の環境のまま自分の力で這い上がる（断る）',
+            badge: '得意能力 大幅UP',
+            badgeCls: 'bg-white/15 text-white',
+            cls: 'border-white/25 bg-white/5',
+            sub: '甘い誘いを断り、自分の手で頂点を掴む覚悟を固める。得意能力とメンタルが大きく上昇！',
+            onSelect: async () => {
+              sfx.playTier('red');
+              const deltas = [0, 0, 0, 0, 0, 0];
+              deltas[game.strongIdx] = 6;
+              deltas[(game.strongIdx + 1) % 6] = 4;
+              deltas[5] += 4;
+              const badges = applyEventStatChanges(deltas);
+              return {
+                title: '孤高の覚悟！ステータス急上昇!!',
+                desc: `「次は大会の舞台で ${pro.ign} を倒して証明してみせる」——強い決意が個人技を研ぎ澄ませた！`,
+                borderColor: '#ff4655',
+                titleColor: '#ff4655',
+                bg: 'rgba(255,70,85,0.12)',
+                badges,
+                comment: `${pro.ign} のスカウトを断り、自力で這い上がる覚悟を決めた！`
+              };
+            }
+          }
+        ]
+      };
+    }
+
+    function buildStandinEvent(total) {
+      const useVct = total >= 210 || (game.turn >= 8 && Math.random() < 0.45);
+      const pool = useVct ? REAL_VCT_PACIFIC_TEAMS : REAL_VCJ_TEAMS;
+      const team = pool[Math.floor(Math.random() * pool.length)];
+      const successRate = Math.max(0.54, Math.min(0.88, 0.56 + (total / 420) * 0.30));
+      const pct = Math.round(successRate * 100);
+      return {
+        id: 'standin',
+        kicker: '🚨 EMERGENCY OFFER // 1-DAY STAND-IN',
+        pill: '緊急代打オファー',
+        pillCls: 'bg-[#ff4655] text-white',
+        accent: team.color,
+        sfxTier: 'red',
+        spotlightHtml: `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2.5 py-1 rounded-xs font-mono-num font-black text-xs shrink-0" style="background:${team.color};color:${team.fg}">${team.tag}</span>
+            <div class="min-w-0">
+              <div class="font-black text-sm text-white truncate">${team.name}</div>
+              <div class="text-[11px] text-white/70 truncate">${team.league} ・ 緊急スタンドイン要請</div>
+            </div>
+          </div>
+          <span class="text-xs font-mono-num font-black text-[#f5b841] shrink-0">成功率 ${pct}%</span>
+        `,
+        title: `${team.name} から「1日限定スタンドイン」の緊急招集!!`,
+        descHtml: `<strong class="text-[#f5b841]">${team.name}</strong> のレギュラー選手が直前で体調不良！急遽あなたに1日限定の代打（スタンドイン）オファーが届いた。プロの現場で爪痕を残せるか！？`,
+        choices: [
+          {
+            label: `⚡ スタンドインを引き受ける!!（一発勝負）`,
+            badge: `成功率 ${pct}%`,
+            badgeCls: 'bg-[#f5b841] text-black',
+            cls: 'border-[#f5b841] bg-[#f5b841]/12',
+            sub: `大活躍すれば全6能力+3（計+18）＆将来の${team.tag}トライアウト合格率+20%!!（苦戦時はメンタル-2／実戦経験+5）`,
+            onSelect: async () => {
+              const ok = Math.random() < successRate;
+              if (ok) {
+                sfx.fanfare();
+                fireConfetti([team.color, '#f5b841', '#14e2a8', '#ffffff'], 90);
+                registerFavoredTeam(team.tag, 0.20, 'スタンドイン大活躍優遇');
+                const badges = applyEventStatChanges([3, 3, 3, 3, 3, 3]);
+                badges.push({
+                  text: `★ ${team.tag}トライアウト優遇 +20%`,
+                  customCls: 'px-2 py-0.5 rounded-xs text-[11px] font-black bg-[#f5b841]/25 text-[#f5b841] border border-[#f5b841]/50'
+                });
+                return {
+                  title: '🔥 スタンドインで大暴れ!! MVP級の衝撃!!',
+                  desc: `急造出場とは思えない神クラッチを連発しSNSトレンド入り！${team.name} 陣営から「次期ロスター最有力候補」と絶賛された！`,
+                  borderColor: '#14e2a8',
+                  titleColor: '#14e2a8',
+                  bg: 'rgba(20,226,168,0.14)',
+                  badges,
+                  comment: `${team.name} の緊急スタンドインで大暴れ！全能力が跳ね上がった！`
+                };
+              }
+              sfx.matchLose();
+              const badges = applyEventStatChanges([3, 0, 2, 0, 0, -2]);
+              return {
+                title: 'プロのスピードに苦戦… だが確かな糧を得た',
+                desc: `急なコール合わせに苦しみ惜敗。悔しさは残ったが、トッププロの撃ち合いと展開速度を肌で体感できた！`,
+                borderColor: '#ff4655',
+                titleColor: '#ff4655',
+                bg: 'rgba(255,70,85,0.12)',
+                badges,
+                comment: `${team.name} 代打出場でプロの壁を体感。悔しさをバネに成長した。`
+              };
+            }
+          },
+          {
+            label: '辞退して自分の個人練習に集中する',
+            badge: '安定 +8',
+            badgeCls: 'bg-white/15 text-white',
+            cls: 'border-white/25 bg-white/5',
+            sub: 'リスクを避けてエイム＆基礎撃ち合いを徹底的に磨く（2能力+4ずつ確定）。',
+            onSelect: async () => {
+              sfx.playTier('blue');
+              const badges = applyEventStatChanges([4, 4, 0, 0, 0, 0]);
+              return {
+                title: '堅実な個人練でフィジカル強化！',
+                desc: '焦らず自分のペースを守り、デスマッチと射撃場ルーティンを完璧にやり切った！',
+                borderColor: '#38bdf8',
+                titleColor: '#38bdf8',
+                bg: 'rgba(56,189,248,0.12)',
+                badges,
+                comment: '代打を辞退し個人練に集中。エイムとフィジカルが堅実に伸びた！'
+              };
+            }
+          }
+        ]
+      };
+    }
+
+    function buildOverseasOfferEvent() {
+      const overseasPool = REAL_VCT_PACIFIC_TEAMS.filter(t => !t.region.includes('日本'));
+      const team = overseasPool[Math.floor(Math.random() * overseasPool.length)];
+      return {
+        id: 'overseas_offer',
+        kicker: '✈️ OVERSEAS SERVER // INTERNATIONAL OFFER',
+        pill: '海外VCT逆オファー!!',
+        pillCls: 'tier-rainbow text-white',
+        accent: team.color,
+        sfxTier: 'rainbow',
+        spotlightHtml: `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2.5 py-1 rounded-xs font-mono-num font-black text-xs shrink-0" style="background:${team.color};color:${team.fg}">${team.tag}</span>
+            <div class="min-w-0">
+              <div class="font-black text-sm text-white truncate">${team.name}</div>
+              <div class="text-[11px] text-white/70 truncate">${team.region} ・ VCT 2027 パートナー強豪</div>
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-xs text-[10px] font-black tier-gold shrink-0">格付 ${team.rankTier}</span>
+        `,
+        title: `海外鯖で大暴れ → ${team.name} から電撃オファー!!`,
+        descHtml: `韓国・シンガポールサーバーでトップ層を破壊しまくっていたあなたの元に、海外強豪 <strong class="text-[#f5b841]">${team.name}</strong> のヘッドコーチから英語DMが届いた！<br/>「英語コールに挑戦する気はあるか？うちで世界を狙おう！」`,
+        choices: [
+          {
+            label: `✈️ 海を渡って ${team.name} へ飛び込む!!`,
+            badge: '超成長環境 & VCT優遇',
+            badgeCls: 'tier-gold text-black',
+            cls: 'border-[#f5b841] bg-[#f5b841]/14',
+            sub: `海外強豪の特訓環境（成長補正+28%）＆${team.tag}のVCTトライアウト合格率+25%!! 適応成功で爆伸び（28%で言語の壁メンタル-2）。`,
+            onSelect: async () => {
+              await joinTeamFromEvent(team, {
+                kicker: 'OVERSEAS VCT PARTNER // INTERNATIONAL SIGNING',
+                isVctTeam: true,
+                favorReason: '海外逆オファー優遇',
+                favorBonus: 0.25,
+                growthOverride: 0.28
+              });
+              const adapted = Math.random() < 0.72;
+              const deltas = adapted ? [5, 2, 2, 5, 2, 2] : [5, 0, 0, 5, 0, -2];
+              const badges = applyEventStatChanges(deltas);
+              badges.push({
+                text: `★ ${team.tag} VCT優遇 +25%`,
+                customCls: 'px-2 py-0.5 rounded-xs text-[11px] font-black bg-[#f5b841]/25 text-[#f5b841] border border-[#f5b841]/50'
+              });
+              return {
+                title: adapted ? `🌏 海外環境に完全適応!! 異次元の覚醒!!` : `✈️ 語学の壁に揉まれつつもフィジカル爆発!!`,
+                desc: adapted
+                  ? `英語・韓国語コールを瞬く間に吸収し、${team.name} の超攻撃的スタイルで全能力が一気に引き上がった！`
+                  : `コミュニケーションに苦労しメンタルは削られたが、世界基準の撃ち合いとクラッチ力が劇的に向上した！`,
+                borderColor: team.color,
+                titleColor: '#f5b841',
+                bg: 'rgba(245,184,65,0.14)',
+                badges,
+                comment: `海外強豪 ${team.name} のオファーを受諾！世界基準の環境へ飛び込んだ！`
+              };
+            }
+          },
+          {
+            label: '日本シーンで頂点を目指して足場を固める',
+            badge: '全6能力 +2',
+            badgeCls: 'bg-[#14e2a8] text-black',
+            cls: 'border-white/25 bg-white/5',
+            sub: '海外からの高評価を自信に変え、日本の舞台で確実に実力を底上げする（全能力+2確定）。',
+            onSelect: async () => {
+              sfx.playTier('green');
+              const badges = applyEventStatChanges([2, 2, 2, 2, 2, 2]);
+              return {
+                title: '海外からの評価が確かな自信に！',
+                desc: `「世界にも通用する」という手応えを胸に、国内シーンでの完成度が一段階上がった！`,
+                borderColor: '#14e2a8',
+                titleColor: '#14e2a8',
+                bg: 'rgba(20,226,168,0.12)',
+                badges,
+                comment: `${team.name} からの評価を自信に変え、全能力が+2ずつ底上げされた！`
+              };
+            }
+          }
+        ]
+      };
+    }
+
+    function buildBootcampEvent() {
+      const teamName = getCurrentTeamName();
+      return {
+        id: 'bootcamp',
+        kicker: '🔥 TEAM TRAINING // BOOTCAMP',
+        pill: 'チーム所属限定!!',
+        pillCls: 'bg-[#14e2a8] text-black',
+        accent: '#14e2a8',
+        sfxTier: 'gold',
+        spotlightHtml: `
+          <div class="min-w-0">
+            <div class="text-[10px] font-black text-[#14e2a8] uppercase tracking-wider">CURRENT TEAM</div>
+            <div class="font-black text-sm text-white truncate">${teamName}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded-xs text-[10px] font-black bg-[#14e2a8]/20 text-[#14e2a8] border border-[#14e2a8]/40 shrink-0">全ステータスUP!!</span>
+        `,
+        title: `チームで強化ブートキャンプ開催!!`,
+        descHtml: `所属中の <strong class="text-[#14e2a8]">${teamName}</strong> で大会直前の集中ブートキャンプ（東京・韓国スクリム合宿）を実施！どんなメニューで追い込む？`,
+        choices: [
+          {
+            label: '🔥 限界突破ハードスクリム（1日14時間・鬼合宿）',
+            badge: '全能力+4 (78%)',
+            badgeCls: 'tier-gold text-black',
+            cls: 'border-[#f5b841] bg-[#f5b841]/12',
+            sub: '韓国強豪チームと連続スクリム！乗り越えれば全6能力+4（計+24!!）、疲労が出ても全6能力+2（計+12）。',
+            onSelect: async () => {
+              const perfect = Math.random() < 0.78;
+              const d = perfect ? 4 : 2;
+              sfx.playTier(perfect ? 'rainbow' : 'green');
+              if (perfect) fireConfetti(['#14e2a8', '#f5b841', '#ffffff'], 85);
+              const badges = applyEventStatChanges([d, d, d, d, d, d]);
+              return {
+                title: perfect ? '🔥 鬼のブートキャンプ完全制覇!! 全能力+4!!' : 'ハード合宿を完走！全能力+2アップ！',
+                desc: perfect
+                  ? `${teamName} 全員の連携が別次元に到達！格上スクリムを連破し、あらゆる能力が一気に覚醒した！`
+                  : `終盤は少し疲労が溜まったものの、高強度スクリムで全能力を確実に引き上げた！`,
+                borderColor: perfect ? '#f5b841' : '#14e2a8',
+                titleColor: perfect ? '#f5b841' : '#14e2a8',
+                bg: perfect ? 'rgba(245,184,65,0.14)' : 'rgba(20,226,168,0.12)',
+                badges,
+                comment: `${teamName} の強化ブートキャンプを完走！全6能力が+${d}アップ！`
+              };
+            }
+          },
+          {
+            label: '📋 戦術＆連携徹底ブートキャンプ（堅実合宿）',
+            badge: '全能力+3 確定',
+            badgeCls: 'bg-[#14e2a8] text-black',
+            cls: 'border-[#14e2a8] bg-[#14e2a8]/12',
+            sub: 'VODレビューとセットプレイ反復で無理なくチーム全体の地力を底上げ（全6能力+3・計+18確定）。',
+            onSelect: async () => {
+              sfx.playTier('gold');
+              fireConfetti(['#14e2a8', '#38bdf8', '#ffffff'], 55);
+              const badges = applyEventStatChanges([3, 3, 3, 3, 3, 3]);
+              return {
+                title: '★ ブートキャンプ大成功!! 全能力+3!!',
+                desc: `${teamName} の戦術完成度が劇的に向上！安定したパフォーマンスで次の大会へ向かう！`,
+                borderColor: '#14e2a8',
+                titleColor: '#14e2a8',
+                bg: 'rgba(20,226,168,0.14)',
+                badges,
+                comment: `${teamName} で戦術ブートキャンプを実施！全6能力が+3ずつ上昇！`
+              };
+            }
+          }
+        ]
+      };
+    }
+
+    function buildDeviceUpgradeEvent() {
+      return {
+        id: 'device_upgrade',
+        kicker: '🖱 GEAR UPGRADE // PRO PERIPHERALS',
+        pill: 'デバイス購入',
+        pillCls: 'bg-[#38bdf8] text-black',
+        accent: '#38bdf8',
+        sfxTier: 'blue',
+        spotlightHtml: `
+          <div class="min-w-0">
+            <div class="text-[10px] font-black text-[#38bdf8] uppercase tracking-wider">PRO SPEC SETUP</div>
+            <div class="font-black text-sm text-white">ラピッドトリガー KB + 超軽量マウス + 360Hzモニター</div>
+          </div>
+          <span class="text-xl shrink-0">🖱⚡</span>
+        `,
+        title: '最新プロ仕様デバイスを購入するチャンス!!',
+        descHtml: `貯めた資金でトッププロ御用達の <strong class="text-[#38bdf8]">ラピッドトリガー＆360Hzモニター一式</strong> を導入できる！環境を一気にプロ仕様へアップグレードするか？`,
+        choices: [
+          {
+            label: '🖱 最高級プロ仕様デバイスをフル購入する!!',
+            badge: 'エイム+6 / 撃ち合い+5 / 永続成長UP',
+            badgeCls: 'bg-[#38bdf8] text-black',
+            cls: 'border-[#38bdf8] bg-[#38bdf8]/14',
+            sub: 'ストッピングと視認性が異次元レベルに進化！即座に2能力大幅UP＋以降の全Splitに成長補正(+6%)が永続付与！',
+            onSelect: async () => {
+              sfx.playTier('gold');
+              fireConfetti(['#38bdf8', '#14e2a8', '#ffffff'], 65);
+              game.deviceBonus = 0.06;
+              const badges = applyEventStatChanges([6, 5, 0, 0, 0, 0]);
+              badges.push({
+                text: '🖱 永続成長補正 +6%',
+                customCls: 'px-2 py-0.5 rounded-xs text-[11px] font-black bg-[#38bdf8]/25 text-[#38bdf8] border border-[#38bdf8]/50'
+              });
+              return {
+                title: '⚡ プロ仕様環境が完成!! ストッピングが吸い付く!!',
+                desc: '360Hzのヌルヌル視界とラピッドトリガーの即応性で撃ち合い勝率が劇的改善！以降のSplitも成長しやすくなった！',
+                borderColor: '#38bdf8',
+                titleColor: '#38bdf8',
+                bg: 'rgba(56,189,248,0.14)',
+                badges,
+                comment: '最新プロ仕様デバイスを購入！エイム・フィジカル＆成長率が大幅UP！'
+              };
+            }
+          },
+          {
+            label: '今のデバイスを徹底メンテして極める',
+            badge: '安定感・クラッチ +8',
+            badgeCls: 'bg-white/15 text-white',
+            cls: 'border-white/25 bg-white/5',
+            sub: 'ソール交換＆デスク環境調整で手に馴染んだ感覚を研ぎ澄ます（立ち回り・クラッチ系が計+8上昇）。',
+            onSelect: async () => {
+              sfx.playTier('green');
+              const badges = applyEventStatChanges([0, 0, 0, 4, 4, 0]);
+              return {
+                title: '手に吸い付く職人セッティング！',
+                desc: '余計な迷いが消え、土壇場のクラッチと冷静な立ち回りに磨きがかかった！',
+                borderColor: '#14e2a8',
+                titleColor: '#14e2a8',
+                bg: 'rgba(20,226,168,0.12)',
+                badges,
+                comment: '愛用のデバイスを極め、クラッチ力と安定感が大きく伸びた！'
+              };
+            }
+          }
+        ]
+      };
+    }
+
+    async function maybeTriggerRandomEvent() {
+      if (!game || game.turn < 2 || game.turn >= 12) return;
+      const seen = game.eventsTriggered || [];
+      if (seen.length >= 4) return;
+
+      // Build eligible events for current turn & team status
+      const total = getTotal(game.stats);
+      const candidates = [];
+      if (!seen.includes('device_upgrade') && game.turn >= 2) candidates.push({ id: 'device_upgrade', w: game.turn <= 5 ? 30 : 18 });
+      if (!seen.includes('rank_scout') && game.turn >= 4)     candidates.push({ id: 'rank_scout',     w: total >= 120 ? 34 : 24 });
+      if (!seen.includes('standin') && game.turn >= 5)        candidates.push({ id: 'standin',        w: 24 });
+      if (!seen.includes('bootcamp') && isPlayerOnTeam())     candidates.push({ id: 'bootcamp',       w: 36 });
+      if (!seen.includes('overseas_offer') && game.turn >= 7) candidates.push({ id: 'overseas_offer', w: total >= 170 ? 28 : 18 });
+
+      if (!candidates.length) return;
+
+      // Pacing: ~50% per eligible non-tournament turn, with soft guarantee if 0 events by turn 4
+      const triggerChance = (seen.length === 0 && game.turn >= 4) ? 0.92 : (seen.length === 1 && game.turn >= 7 ? 0.72 : 0.48);
+      if (Math.random() >= triggerChance) return;
+
+      const sumW = candidates.reduce((a, b) => a + b.w, 0);
+      let r = Math.random() * sumW;
+      let chosenId = candidates[0].id;
+      for (const c of candidates) {
+        r -= c.w;
+        if (r <= 0) { chosenId = c.id; break; }
+      }
+
+      game.eventsTriggered.push(chosenId);
+      await sleep(320);
+
+      let evt = null;
+      if (chosenId === 'rank_scout') evt = buildRankScoutEvent(total);
+      else if (chosenId === 'standin') evt = buildStandinEvent(total);
+      else if (chosenId === 'overseas_offer') evt = buildOverseasOfferEvent();
+      else if (chosenId === 'bootcamp') evt = buildBootcampEvent();
+      else if (chosenId === 'device_upgrade') evt = buildDeviceUpgradeEvent();
+
+      if (evt) {
+        await openCareerEventModal(evt);
+      }
     }
 
     // ============================================================
@@ -3274,6 +4018,7 @@
 
       choices.forEach((team) => {
         const prob = calcTryoutProb(total, team, stage);
+        const fav = game && game.favoredTeams ? game.favoredTeams[team.tag] : null;
         const pctNum = prob * 100;
         const pctStr = pctNum < 1 ? `${pctNum.toFixed(2)}%` : `${pctNum.toFixed(1)}%`;
         const barCol = pctNum >= 55 ? '#14e2a8' : (pctNum >= 20 ? '#f5b841' : '#ff4655');
@@ -3281,8 +4026,9 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full text-left p-3.5 rounded-sm border-2 bg-[var(--background)] hover:brightness-110 transition-all space-y-2.5 group';
-        btn.style.borderColor = `${team.color}99`;
+        btn.style.borderColor = fav ? '#f5b841' : `${team.color}99`;
         btn.innerHTML = `
+          ${fav ? `<div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-xs text-[10px] font-black tier-gold text-black">★ ${fav.reason} (+${Math.round(fav.bonus * 100)}%!!)</div>` : ''}
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-1 rounded-xs font-mono-num font-black text-xs shrink-0" style="background:${team.color};color:${team.fg}">${team.tag}</span>
@@ -3401,7 +4147,9 @@
         verdictTitle.style.color = '#ff4655';
         verdictSub.textContent = stage === 'vct'
           ? '惜しくもロスター枠に届かず… だがまだ進路の道は残されている！'
-          : (stage === 'academy' ? '地元アマチュアPremierチームで悔しさをバネに鍛え直す！' : '自主編成Open予選チームから下剋上を狙う！');
+          : (stage === 'academy'
+            ? (game.scoutTeamPhase1 ? `移籍はならず… だがスカウト先「${game.scoutTeamPhase1}」で引き続き鍛え直す！` : '地元アマチュアPremierチームで悔しさをバネに鍛え直す！')
+            : (game.scoutTeamObj ? `移籍はならず… だが「${game.scoutTeamObj.name}」陣営で下剋上を狙う！` : '自主編成Open予選チームから下剋上を狙う！'));
         btnCont.style.backgroundColor = '#ff4655';
         btnCont.style.color = '#ffffff';
         btnCont.textContent = stage === 'vct' ? '運命の進路発表へ進む' : '悔しさを胸に次シーズンへ';
@@ -3433,7 +4181,7 @@
             kicker: 'ACADEMY TRYOUT PASSED // OFFICIAL SIGNING',
             buttonLabel: `${team.tag} で16歳シーズンへ!!`
           });
-        } else {
+        } else if (!game.scoutTeamPhase1) {
           game.eliteAcad = false;
           game.teamPhase2 = '地元アマチュアPremierチーム';
           game.teamBonusPhase2 = 0;
@@ -3453,6 +4201,12 @@
             kicker: 'JAPAN TIER 2 TRYOUT PASSED // PRO CONTRACT',
             buttonLabel: `${team.tag} でVCJ本戦へ!!`
           });
+        } else if (game.scoutTeamObj) {
+          game.eliteT2 = true;
+          game.teamPhase3 = `${game.scoutTeamObj.name} (練習生)`;
+          game.teamBonusPhase3 = Math.max(game.teamBonusPhase3, 0.20);
+          game.teamLabelPhase3 = `★スカウト継続 +${Math.round(game.teamBonusPhase3 * 100)}%`;
+          game.rosterTag = 'スカウト特待枠';
         } else {
           game.eliteT2 = false;
           game.teamPhase3 = '自主編成Open予選チーム';
@@ -5216,7 +5970,8 @@
       if (e.code === 'Space' || e.code === 'Enter') {
         const noModal = document.getElementById('modal-info').classList.contains('hidden') &&
                         document.getElementById('overlay-signing').classList.contains('hidden') &&
-                        document.getElementById('overlay-tryout').classList.contains('hidden');
+                        document.getElementById('overlay-tryout').classList.contains('hidden') &&
+                        document.getElementById('overlay-event').classList.contains('hidden');
         if (!noModal) return;
         if (!document.getElementById('screen-slot').classList.contains('hidden')) {
           e.preventDefault();
