@@ -5237,15 +5237,17 @@
         } else {
           const rm = getRarityMeta(p.rarity || 'SR');
           box.className = 'p-1.5 rounded-xs border bg-[var(--background)] text-center space-y-0.5';
-          box.style.borderColor = p.isStandin ? '#f5b841' : `${rm.border}99`;
+          box.style.borderColor = p.isStandin ? '#f5b841' : (p.inSlump ? '#ff4655' : `${rm.border}99`);
           const boostTxt = p.boost > 0 ? `<span class="text-[#14e2a8]">+${p.boost}</span>` : (p.boost < 0 ? `<span class="text-[#ff4655]">${p.boost}</span>` : '');
           const badgeHtml = p.isStandin
             ? `<div class="inline-block px-1 rounded-xs text-[9px] font-black bg-[#f5b841] text-black">代打</div>`
-            : `<div class="inline-block px-1 rounded-xs text-[9px] font-black ${rm.cls}">${rm.label}</div>`;
+            : (p.inSlump
+              ? `<div class="inline-block px-1 rounded-xs text-[9px] font-black bg-[#ff4655] text-white">不調</div>`
+              : `<div class="inline-block px-1 rounded-xs text-[9px] font-black ${rm.cls}">${rm.label}</div>`);
           box.innerHTML = `
             ${badgeHtml}
             <div class="text-[11px] font-black text-[var(--foreground)] truncate">${p.ign}</div>
-            <div class="text-[9px] font-mono-num font-bold text-[#f5b841]">${p.ovr}${boostTxt}</div>`;
+            <div class="text-[9px] font-mono-num font-bold ${p.inSlump ? 'text-[#ff4655]' : 'text-[#f5b841]'}">${p.ovr}${boostTxt}</div>`;
         }
         strip.appendChild(box);
       }
@@ -5709,24 +5711,24 @@
       return true;
     }
 
-    // Event ①: Wrist Injury Retirement
-    function buildT1InjuryEvent(nextPhase) {
+    // Event ①: Deep Slump (Temporary OVR -5 for a stage → Resolves next window: 28% Breakout Release / 72% Lingering Drop!)
+    function buildT1SlumpEvent(nextPhase) {
       const idx = Math.floor(Math.random() * t1.mates.length);
       const victim = t1.mates[idx];
       const rm = getRarityMeta(victim.rarity);
-      const acadNames = ['Riku', 'Sora', 'Haru', 'Ren', 'Kaito', 'Minato', 'Yuki', 'Towa'];
-      const usedIgns = new Set([t1.me.ign, ...t1.mates.map(m => m.ign)]);
-      const acadIgn = acadNames.find(n => !usedIgns.has(n)) || `YTH_${Math.floor(10 + Math.random() * 89)}`;
+      const preOvr = victim.ovr;
+      const drop = 5;
+      const slumpedOvr = Math.max(74, preOvr - drop);
 
       return {
-        headerPhase: 'BREAKING // INJURY RETIREMENT',
-        kicker: '💀 BREAKING NEWS // WRIST INJURY',
-        pill: '負傷・電撃引退!!',
+        headerPhase: 'TEAM CRISIS // DEEP SLUMP',
+        kicker: '📉 BREAKING NEWS // PERFORMANCE SLUMP',
+        pill: '深刻なスランプ突入!!',
         pillCls: 'bg-[#ff4655] text-white',
         accent: '#ff4655',
         sfx: 'lose',
-        title: `${victim.flag} ${victim.ign} が手首の負傷で電撃引退!!`,
-        descHtml: `連日の過酷なスクリムにより、<strong class="text-[#ff4655]">${victim.ign}（${victim.role} / OVR ${victim.ovr}）</strong> が重度の腱鞘炎でドクターストップ…。今季限りでの電撃引退を発表し、ロスターにぽっかり穴が空いてしまった！`,
+        title: `${victim.flag} ${victim.ign} が深刻なスランプに陥った!!`,
+        descHtml: `スクリムで極度の不調に陥り、<strong class="text-[#ff4655]">${victim.ign}（OVR ${preOvr} → ${slumpedOvr}）</strong> が完全に自信喪失…。<br/>このまま使い続ければ次のステージ終了時に決着——<strong class="text-[#14e2a8]">低確率(28%)でスランプ完全開放＆能力急上昇!!</strong> だが <strong class="text-[#ff4655]">高確率(72%)で引きずって下がったまま定着</strong>してしまう！`,
         spotlightHtml: `
           <div class="flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 min-w-0">
@@ -5736,75 +5738,168 @@
                 <div class="text-[11px] text-[var(--muted-foreground)]">${victim.team} ・ ${victim.role}</div>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-xs bg-[#ff4655]/20 text-[#ff4655] font-mono-num font-black shrink-0">RETIRED</span>
+            <span class="px-2 py-0.5 rounded-xs bg-[#ff4655]/25 text-[#ff4655] font-mono-num font-black shrink-0">OVR ${preOvr} → ${slumpedOvr} (-${drop})</span>
           </div>
         `,
         choices: [
           {
-            label: '🚨 緊急FA市場から実在プロをスカウトする（3択ドラフト）',
-            badge: '即戦力補強 / 練度-1',
+            label: `🔥 ${victim.ign} を信じてスタメンで使い続ける（スランプ開放に賭ける）`,
+            badge: '1ステージ弱体(-5) → 開放28% / 定着72%',
+            badgeCls: 'bg-[#ff4655] text-white',
+            cls: 'border-[#ff4655] bg-[#ff4655]/10',
+            sub: `次のステージ中 OVR -5（不調状態）で戦う！スランプ終了時、28%でスランプ開放（元のOVRから+5＆レア昇格!!）、72%で引きずって元のOVRから-3下がったまま定着！`,
+            onSelect: () => {
+              const actualDrop = victim.ovr - slumpedOvr;
+              victim.ovr = slumpedOvr;
+              victim.boost = (victim.boost || 0) - actualDrop;
+              victim.inSlump = true;
+              victim.slumpDrop = actualDrop;
+              victim.slumpStartWindow = nextPhase;
+              t1.seasonLog.push(`📉 スランプ突入: ${victim.ign} (OVR ${preOvr}→${slumpedOvr})`);
+              sfx.matchLose();
+              return {
+                title: `📉 ${victim.ign} を信じて起用継続!!（不調期間スタート）`,
+                titleColor: '#f5b841',
+                borderColor: '#ff4655',
+                bg: 'rgba(255,70,85,0.12)',
+                descHtml: `今ステージは <strong>${victim.ign}（OVR ${slumpedOvr} / 不調）</strong> を抱えて戦うことになる！次のロスター会議で「スランプ開放」か「引きずり」か運命が決まる！`,
+                continueLabel: 'ロスター会議へ進む →',
+                onContinue: () => enterT1Phase(nextPhase, true)
+              };
+            }
+          },
+          {
+            label: '🚨 見切って今すぐ別選手と緊急入れ替え（3択ドラフト）',
+            badge: '即リセット / 練度-1',
             badgeCls: 'bg-[#f5b841] text-black',
             cls: 'border-[#f5b841] bg-[#f5b841]/10',
-            sub: 'VCT Pacific＆世界プールから緊急3択ドラフトで代役を獲得！（急造編成のため練度-1）',
+            sub: 'スランプのリスクを避け、緊急3択ドラフトで即戦力と入れ替える（練度 -1）。',
             onSelect: () => {
               t1.cohesion = Math.max(0, t1.cohesion - 1);
-              t1.seasonLog.push(`💀 怪我引退: ${victim.ign} → 緊急ドラフト`);
+              t1.seasonLog.push(`🚨 スランプ見切り: ${victim.ign} → 緊急交代`);
               return {
-                title: '緊急FAドラフトを発動!!',
+                title: '非情の決断！緊急3択ドラフトを発動!!',
                 titleColor: '#f5b841',
                 borderColor: '#f5b841',
                 bg: 'rgba(245,184,65,0.12)',
-                descHtml: `${victim.ign} の穴を埋めるため、フロントが急遽3名の補強候補をリストアップした！（練度 -1）`,
+                descHtml: `スランプの ${victim.ign} をベンチへ下げ、緊急補強ドラフトで新メンバーを迎え入れる！（練度 -1）`,
                 continueLabel: '緊急補強3択ドラフトへ →',
                 onContinue: () => openT1DraftUI({
                   mode: 'emergency_fill',
                   slotIdx: idx,
                   nextPhase,
                   guaranteedHigh: false,
-                  windowTitle: `${victim.ign}引退・緊急補強`,
-                  title: `${victim.ign} の穴を埋める緊急補強選手を選べ！`
+                  windowTitle: `${victim.ign}不調・緊急交代`,
+                  title: `${victim.ign} に代わる新メンバーを選べ！`
                 })
-              };
-            }
-          },
-          {
-            label: `🌱 ${t1.team.tag}アカデミーから18歳「${acadIgn}」を緊急昇格`,
-            badge: '練度維持 & 若手急成長超UP!!',
-            badgeCls: 'bg-[#38bdf8] text-black',
-            cls: 'border-[#38bdf8] bg-[#38bdf8]/10',
-            sub: `OVR 85 / ${victim.role} / ${t1.team.tag}純正の18歳新星を昇格！練度＆純正シナジーを維持でき、今後の「若手急成長イベント」対象率が超大幅UP!!`,
-            onSelect: () => {
-              const rookie = {
-                ign: acadIgn,
-                teamTag: t1.team.tag,
-                team: `${t1.team.name} Youth`,
-                role: victim.role,
-                region: t1.team.region.includes('日本') ? 'JP' : (t1.team.region.includes('韓国') ? 'KR' : 'SEA'),
-                flag: t1.team.region.includes('日本') ? '🇯🇵' : (t1.team.region.includes('韓国') ? '🇰🇷' : '🌏'),
-                rarity: 'SR',
-                age: 18,
-                ovr: 85,
-                baseOvr: 85,
-                boost: 0,
-                isAcademyPromoted: true,
-                bio: `${t1.team.name}アカデミーから抜擢された18歳の秘蔵っ子。覚醒のポテンシャルは計り知れない。`
-              };
-              t1.mates[idx] = rookie;
-              t1.seasonLog.push(`🌱 怪我代役: 18歳${acadIgn}(OVR85)昇格`);
-              sfx.playTier('blue');
-              return {
-                title: `🌱 18歳の新星 ${acadIgn} が電撃昇格!!`,
-                titleColor: '#38bdf8',
-                borderColor: '#38bdf8',
-                bg: 'rgba(56,189,248,0.12)',
-                descHtml: `練度と純正シナジーを完璧に維持！18歳の秘蔵っ子 <strong>${acadIgn}（OVR 85）</strong> が化ければとんでもない怪物になる可能性を秘めている！`,
-                continueLabel: 'ロスター会議へ進む →',
-                onContinue: () => enterT1Phase(nextPhase, true)
               };
             }
           }
         ]
       };
+    }
+
+    // Resolve any active Slump when the next Roster Window arrives!
+    // Low chance (28%): Slump fully released -> recovers -5 AND surges +5 above original (+10 total V-recovery + rarity up!)
+    // High chance (72%): Lingers -> only recovers +2, staying -3 below original!
+    function triggerT1SlumpResolutionIfNeeded(windowPhase) {
+      if (!t1) return false;
+      const idx = t1.mates.findIndex(m => m && m.inSlump && m.slumpStartWindow !== windowPhase);
+      if (idx === -1) return false;
+
+      const p = t1.mates[idx];
+      const drop = p.slumpDrop || 5;
+      const slumpedOvr = p.ovr;
+      const origOvr = slumpedOvr + drop;
+      p.inSlump = false;
+      p.slumpDrop = 0;
+
+      const released = Math.random() < 0.28;
+      if (released) {
+        const oldRarity = p.rarity;
+        const newRarity = promoteT1Rarity(oldRarity);
+        const targetOvr = Math.min(99, origOvr + 5);
+        const delta = targetOvr - slumpedOvr;
+        p.ovr = targetOvr;
+        p.boost = (p.boost || 0) + delta;
+        p.rarity = newRarity;
+        t1.seasonLog.push(`🌟 スランプ完全開放!! ${p.ign} OVR ${slumpedOvr}→${p.ovr}`);
+        renderT1Hub();
+        fireConfetti(['#14e2a8', '#f5b841', '#38bdf8', '#ff4655', '#ffffff'], 135);
+
+        const rmOld = getRarityMeta(oldRarity);
+        const rmNew = getRarityMeta(newRarity);
+
+        openT1EventUI({
+          headerPhase: 'AWAKENING // SLUMP RELEASED!!',
+          kicker: '🌟 LIMITER BROKEN // スランプ完全開放!!',
+          pill: '超V字覚醒 (28%)!!',
+          pillCls: 'tier-rainbow text-white',
+          accent: '#14e2a8',
+          sfx: 'fanfare',
+          title: `${p.flag} ${p.ign} がスランプ完全開放!! 能力が異次元の急上昇!!`,
+          descHtml: `苦しみ抜いたトンネルを抜け、<strong class="text-[#14e2a8]">${p.ign}</strong> が完全にリミッターを突破!! 以前を遥かに超える怪物へと進化した!!`,
+          spotlightHtml: `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs font-mono-num font-black text-[10px] opacity-65 ${rmOld.cls}">${rmOld.label}</span>
+                <span class="text-[#f5b841] font-black">→</span>
+                <span class="px-2 py-0.5 rounded-xs font-mono-num font-black text-xs ${rmNew.cls}">${rmNew.label}</span>
+                <span class="font-black text-sm text-[var(--foreground)] truncate">${p.flag} ${p.ign}</span>
+              </div>
+              <span class="font-mono-num font-black text-base text-[#14e2a8] shrink-0">OVR ${slumpedOvr} → ${p.ovr} (+${delta})</span>
+            </div>
+          `,
+          immediateResult: {
+            title: `★ スランプ開放の大爆発!! (元OVR ${origOvr} → ${p.ovr} / ${oldRarity}→${newRarity})`,
+            titleColor: '#14e2a8',
+            borderColor: '#14e2a8',
+            bg: 'rgba(20,226,168,0.14)',
+            descHtml: `信じ続けた監督の采配が奇跡を呼んだ!! チーム戦闘力が爆上がり!!`
+          },
+          continueLabel: `完全覚醒した ${p.ign} と次へ進む!! →`,
+          onContinue: () => enterT1Phase(windowPhase, true)
+        });
+      } else {
+        // High chance (72%): Lingering slump! Only recovers +2 (remains -3 below original OVR!)
+        const targetOvr = Math.max(74, origOvr - 3);
+        const delta = targetOvr - slumpedOvr;
+        p.ovr = targetOvr;
+        p.boost = (p.boost || 0) + delta;
+        t1.seasonLog.push(`💀 スランプ引きずり: ${p.ign} (元${origOvr}→${p.ovr}定着)`);
+        renderT1Hub();
+
+        const rm = getRarityMeta(p.rarity);
+        openT1EventUI({
+          headerPhase: 'SLUMP RESULT // LINGERING DROP',
+          kicker: '💀 SLUMP AFTERMATH // 完全復調ならず…',
+          pill: 'スランプ引きずり (72%)',
+          pillCls: 'bg-[#ff4655] text-white',
+          accent: '#ff4655',
+          sfx: 'lose',
+          title: `${p.flag} ${p.ign} はスランプを引きずったまま…`,
+          descHtml: `不調の時期は越えたものの、<strong class="text-[#ff4655]">${p.ign}</strong> はかつてのキレを取り戻せず…。元の水準より <strong class="text-[#ff4655]">OVR -3 下がったまま定着</strong>してしまった。`,
+          spotlightHtml: `
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-1.5 py-0.5 rounded-xs font-mono-num font-black text-[10px] shrink-0 ${rm.cls}">${rm.label}</span>
+                <span class="font-black text-sm text-[var(--foreground)] truncate">${p.flag} ${p.ign}</span>
+              </div>
+              <span class="font-mono-num font-black text-sm text-[#ff4655] shrink-0">元OVR ${origOvr} → ${p.ovr} (定着)</span>
+            </div>
+          `,
+          immediateResult: {
+            title: `✕ かつての輝きは戻らず… (OVR ${p.ovr} で定着)`,
+            titleColor: '#ff4655',
+            borderColor: '#ff4655',
+            bg: 'rgba(255,70,85,0.14)',
+            descHtml: `このままロスターに残すか、次のロスター会議で新メンバーと入れ替えるか厳しい判断が迫られる…！`
+          },
+          continueLabel: 'ロスター会議へ進む →',
+          onContinue: () => enterT1Phase(windowPhase, true)
+        });
+      }
+      return true;
     }
 
     // Event ③: Rival Global Giant Buyout Offer for Your Ace
@@ -6076,12 +6171,14 @@
 
       // Youth count directly boosts the probability of Young Breakout event!
       const youngCount = t1.mates.filter(m => getPlayerAge(m) <= 20).length;
-      const hasAcademy = t1.mates.some(m => m.isAcademyPromoted);
-      const breakoutWeight = hasAcademy ? 64 : (youngCount >= 3 ? 56 : (youngCount === 2 ? 42 : (youngCount === 1 ? 28 : 10)));
+      const breakoutWeight = youngCount >= 3 ? 58 : (youngCount === 2 ? 44 : (youngCount === 1 ? 30 : 10));
 
       const pool = [];
       if (!seen.includes('breakout')) pool.push({ id: 'breakout', w: breakoutWeight });
-      if (!seen.includes('injury'))   pool.push({ id: 'injury',   w: 22 });
+      // Slump only starts in window_1 or window_2 so the player fights at least 1 full stage in slump before resolution!
+      if (!seen.includes('slump') && (windowPhase === 'window_1' || windowPhase === 'window_2')) {
+        pool.push({ id: 'slump', w: 30 });
+      }
       if (!seen.includes('buyout'))   pool.push({ id: 'buyout',   w: 24 });
       if (!seen.includes('conflict')) pool.push({ id: 'conflict', w: 26 });
 
@@ -6100,7 +6197,7 @@
       t1.eventsSeen.push(chosen);
 
       let ev = null;
-      if (chosen === 'injury') ev = buildT1InjuryEvent(windowPhase);
+      if (chosen === 'slump') ev = buildT1SlumpEvent(windowPhase);
       else if (chosen === 'buyout') ev = buildT1BuyoutEvent(windowPhase);
       else if (chosen === 'conflict') ev = buildT1ConflictEvent(windowPhase);
       else if (chosen === 'breakout') ev = buildT1YoungBreakoutEvent(windowPhase);
@@ -6127,6 +6224,8 @@
       }
 
       if (phase === 'window_1' || phase === 'window_2' || phase === 'window_3') {
+        // First resolve any active Slump from the previous stage (28% Breakout Release vs 72% Lingering Drop)!
+        if (!skipEventCheck && triggerT1SlumpResolutionIfNeeded(phase)) return;
         if (!skipEventCheck && maybeTriggerT1SeasonEvent(phase)) return;
         if (phase === 'window_1') openT1RosterDecision('STAGE 1 開幕前ロスター会議', 'cup1_sf', false);
         else if (phase === 'window_2') openT1RosterDecision('STAGE 2 開幕前ロスター会議', 'cup2_sf', false);
