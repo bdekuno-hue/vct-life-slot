@@ -8,6 +8,7 @@
   <meta property="og:title" content="VCT人生スロット｜VCT 2027 Pacific昇格＆世界制覇" />
   <meta property="og:description" content="同世代30,000人の1人になり、実在チーム3択トライアウト＆実在プロ選手ドラフトでVALORANT Champions 2027優勝を目指せ！" />
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bdekuno-hue.github.io/vct-life-slot/" />
   <meta name="twitter:card" content="summary" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -948,6 +949,21 @@
 
   </main>
 
+  <!-- Global Footer (Credits & Disclaimer) -->
+  <footer class="max-w-xl mx-auto px-3 sm:px-4 pb-8">
+    <div class="border-t border-[var(--border)] pt-4 space-y-1.5 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+      <p>
+        Inspired by
+        <a href="https://x.com/my_career_yakyu/status/2126640498794471750" target="_blank" rel="noopener noreferrer" class="text-[var(--foreground)] underline decoration-[var(--border)] hover:text-[#ff4655] transition">
+          『野球人生スロット』(@my_career_yakyu)
+        </a>
+      </p>
+      <p>
+        ※本作は個人の非公式ファンメイド作品であり、Riot Games・VALORANT・VCTおよび実在するチーム・選手とは一切関係ありません。登場する能力値やキャリア展開はすべてフィクションです。
+      </p>
+    </div>
+  </footer>
+
   <!-- ==================== DRAMATIC FULL-SCREEN OVERLAYS ==================== -->
   <!-- Freeze Overlay -->
   <div id="overlay-freeze" class="hidden fixed inset-0 z-50 bg-black flex flex-col items-center justify-center p-6 text-center select-none">
@@ -1136,6 +1152,16 @@
           <p>・<strong>VCT 2027 Pacific 全8パートナーチーム</strong>: Crazy Raccoon / ZETA DIVISION / Paper Rex / T1 / Gen.G Esports / Rex Regum Qeon / FULL SENSE / GAM Esports（2026年10月発表の新体制に準拠）。</p>
           <p>・<strong>日本 Tier 2 主要チーム</strong>: REJECT / DetonatioN FocusMe / VARREL / FENNEL / MURASH GAMING / QT DIG∞ / SCARZ / CREST GAMING Zst / IGZIST / INSOMNIA / AGELITE / REIGNITE FOXX。</p>
           <p>・3択トライアウトでは実力（総合力）に応じて強豪ほど低確率・合格時の成長補正が高く設定されています。Tier 1に1回昇格すると「Tier 1 モード（実在選手ドラフト＆Champions 2027制覇編）」が解放されます。</p>
+        </div>
+
+        <div class="p-3 rounded bg-[var(--background)] border border-[var(--border)] space-y-1 text-[var(--muted-foreground)]">
+          <div class="font-bold text-[var(--foreground)]">クレジット・免責事項</div>
+          <p>
+            ・本作は <a href="https://x.com/my_career_yakyu/status/2126640498794471750" target="_blank" rel="noopener noreferrer" class="text-[var(--foreground)] underline hover:text-[#ff4655] transition">@my_career_yakyu さんの『野球人生スロット』</a> にインスパイアされて制作したVALORANT版ファンメイド作品です。
+          </p>
+          <p>
+            ・本作は非営利・非公式のファンコンテンツであり、Riot Games, Inc.・VALORANT・VCTおよび実在のeスポーツチーム・プロ選手とは一切関係ありません。ゲーム内の能力値・戦績・キャリア展開はすべてフィクションです。
+          </p>
         </div>
       </div>
     </div>
@@ -5049,7 +5075,8 @@
         t1.finalResultLabel || (t1.wonChamps ? '🏆 VALORANT CHAMPIONS AUSTIN 2027 世界制覇!!' : `VCT 2027 ${t1.trophies.length}冠`),
         `チーム: ${t1.team.name} (${t1.team.tag}) / 戦闘力: ${totalPower} (練度Lv.${t1.cohesion})`,
         `ロスター: ${full5.map(p => `${p.ign}(${p.ovr})`).join(' / ')}`,
-        `#VCT人生スロット #VALORANT`
+        `#VCT人生スロット #VALORANT`,
+        `https://bdekuno-hue.github.io/vct-life-slot/`
       ];
       try { await navigator.clipboard.writeText(lines.join('\n')); } catch (_) {}
       const toast = document.getElementById('t1-copy-toast');
@@ -5156,7 +5183,8 @@
         `最高ランク: ${m.vrName} / 進路: ${game.career.isVCT ? `${game.career.team} (VCT 2027 Pacific)` : game.career.routeLabel}`,
         game.career.isVCT ? `VCT通算: ${game.career.summary}` : `18歳VCJ: ${game.vcjResult}`,
         `素質: 設定${game.setting} (${game.growthType.name})`,
-        `#VCT人生スロット #VALORANT`
+        `#VCT人生スロット #VALORANT`,
+        `https://bdekuno-hue.github.io/vct-life-slot/`
       ];
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
