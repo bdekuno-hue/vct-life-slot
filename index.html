@@ -2830,7 +2830,7 @@
         const actual = game.stats[i] - prev;
         totalDelta += actual;
         if (actual !== 0) {
-          updateStatCardDOM(i, game.stats[i], actual, null);
+          updateStatCellUI(i, game.stats[i], null, actual);
           badges.push({
             text: `${game.statNames[i]} ${actual > 0 ? '+' : ''}${actual}`,
             pos: actual > 0
@@ -2962,27 +2962,38 @@
             sfx.click();
             choicesEl.classList.add('hidden');
 
-            const outcome = await ch.onSelect();
-            resBox.style.borderColor = outcome.borderColor || '#14e2a8';
-            resBox.style.background = outcome.bg || 'rgba(20,226,168,0.12)';
-            resTitle.textContent = outcome.title;
-            resTitle.style.color = outcome.titleColor || '#14e2a8';
-            resDesc.textContent = outcome.desc;
+            try {
+              const outcome = await ch.onSelect();
+              resBox.style.borderColor = outcome.borderColor || '#14e2a8';
+              resBox.style.background = outcome.bg || 'rgba(20,226,168,0.12)';
+              resTitle.textContent = outcome.title;
+              resTitle.style.color = outcome.titleColor || '#14e2a8';
+              resDesc.textContent = outcome.desc;
 
-            resBadges.innerHTML = '';
-            (outcome.badges || []).forEach(b => {
-              const span = document.createElement('span');
-              span.className = b.customCls || (b.pos
-                ? 'px-2 py-0.5 rounded-xs text-[11px] font-mono-num font-black bg-[#14e2a8]/20 text-[#14e2a8] border border-[#14e2a8]/40'
-                : 'px-2 py-0.5 rounded-xs text-[11px] font-mono-num font-black bg-[#ff4655]/20 text-[#ff4655] border border-[#ff4655]/40');
-              span.textContent = b.text;
-              resBadges.appendChild(span);
-            });
+              resBadges.innerHTML = '';
+              (outcome.badges || []).forEach(b => {
+                const span = document.createElement('span');
+                span.className = b.customCls || (b.pos
+                  ? 'px-2 py-0.5 rounded-xs text-[11px] font-mono-num font-black bg-[#14e2a8]/20 text-[#14e2a8] border border-[#14e2a8]/40'
+                  : 'px-2 py-0.5 rounded-xs text-[11px] font-mono-num font-black bg-[#ff4655]/20 text-[#ff4655] border border-[#ff4655]/40');
+                span.textContent = b.text;
+                resBadges.appendChild(span);
+              });
 
-            if (outcome.comment) {
-              document.getElementById('slot-comment').textContent = outcome.comment;
+              if (outcome.comment) {
+                document.getElementById('slot-comment').textContent = outcome.comment;
+              }
+              resBox.classList.remove('hidden');
+            } catch (err) {
+              console.error('Event handler error:', err);
+              resBox.style.borderColor = '#ff4655';
+              resBox.style.background = 'rgba(255,70,85,0.12)';
+              resTitle.textContent = 'イベント処理完了';
+              resTitle.style.color = '#f5b841';
+              resDesc.textContent = 'スロット画面へ戻って続行できます。';
+              resBadges.innerHTML = '';
+              resBox.classList.remove('hidden');
             }
-            resBox.classList.remove('hidden');
             closeBtn.classList.remove('hidden');
           });
           choicesEl.appendChild(btn);
